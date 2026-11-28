@@ -119,7 +119,16 @@ function buildMap() {
     ev.ex.forEach(function(x) { ex[x] = 1; });
     occurrences(ev, from, to).forEach(function(o) {
       if (ex[ymd(o.d)]) { return; }
-      var fin = (ev.end && ev.end.d > o.d) ? ev.end.d : o.d;
+      var fin = o.d;
+      if (ev.end) {
+        if (!o.time && !ev.end.time) {
+          fin = new Date(ev.end.d);
+          fin.setDate(fin.getDate() - 1);
+          if (fin < o.d) { fin = o.d; }
+        } else if (ev.end.d > o.d) {
+          fin = ev.end.d;
+        }
+      }
       var dd = new Date(o.d);
       var k = 0;
       while (dd <= fin && k < 60) {
